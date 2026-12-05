@@ -21,6 +21,7 @@ TagManager:
   - InvisibleWall2.5
   - Enemy4
   - StartEnemy4Routine
+  - IncomingTextTrigger
   layers:
   - Default
   - TransparentFX

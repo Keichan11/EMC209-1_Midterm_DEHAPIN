@@ -153,7 +153,7 @@ public class Enemy3_Behaviour : NetworkBehaviour, IEnemyDamageable
                 // Calculate base direction angle in degrees
                 float angle = Mathf.Atan2(shootDirection.y, shootDirection.x) * Mathf.Rad2Deg;
 
-                // Apply your custom 90-degree offset to match the prefab's sprite orientation
+                // Apply 90-degree offset to match the prefab's sprite orientation
                 Quaternion bulletRotation = Quaternion.Euler(0f, 0f, angle + 90f);
 
                 GameObject bullet = Instantiate(enemy3BulletPrefab, spawner.position, bulletRotation);

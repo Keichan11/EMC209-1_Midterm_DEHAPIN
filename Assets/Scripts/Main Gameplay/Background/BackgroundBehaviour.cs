@@ -2,18 +2,29 @@ using UnityEngine;
 
 public class BackgroundBehaviour : MonoBehaviour
 {
+    public static BackgroundBehaviour Instance { get; private set; }
+
     [Header("Movement")]
-    private float scrollSpeed = 0.25f;
+    private float scrollSpeed = 0.25f; // scroll speed for the background
+    private bool isScrolling = true; // reference bool variable for indication if the background is still scrolling 
 
-    [Header("Seamless Setup")]
-    [Tooltip("The exact width of your background image in Unity units. Set this manually to avoid auto-calculation gaps!")]
-    [SerializeField] private float exactPanelWidth = 20f; 
+    [SerializeField] private Transform[] backgroundPanels; // backgrounds
 
-    [SerializeField] private Transform[] backgroundPanels;
-
+    void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+    
     void Start()
     {
-        // Automatically grab children if the array is empty
+        // automatically grab children if the array is empty
         if (backgroundPanels == null || backgroundPanels.Length == 0)
         {
             int childCount = transform.childCount;
@@ -27,31 +38,17 @@ public class BackgroundBehaviour : MonoBehaviour
 
     void Update()
     {
+        if (!isScrolling) return; 
+
         foreach (Transform panel in backgroundPanels)
         {
-            // Move left continuously
+            // move left continuously
             panel.position += Vector3.left * scrollSpeed * Time.deltaTime;
-
-            // When a panel moves fully off-screen to the left, 
-            // teleport it to the back of the line on the right
-            if (panel.position.x <= -exactPanelWidth)
-            {
-                float furthestRightX = GetFurthestRightX();
-                panel.position = new Vector3(furthestRightX + exactPanelWidth, panel.position.y, panel.position.z);
-            }
         }
     }
 
-    float GetFurthestRightX()
+    public void StopScrolling()
     {
-        float maxX = backgroundPanels[0].position.x;
-        foreach (Transform panel in backgroundPanels)
-        {
-            if (panel.position.x > maxX)
-            {
-                maxX = panel.position.x;
-            }
-        }
-        return maxX;
+        isScrolling = false;
     }
 }

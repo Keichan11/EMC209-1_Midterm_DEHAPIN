@@ -16,6 +16,7 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
     [Header("References")]
     [SerializeField] private GameObject bossSpaceshipVisuals; // visuals of enemy boss
     [SerializeField] private GameObject bossExplosion; // GameObject with explosion animation
+    [SerializeField] private GameObject incomingTextObject; // Incoming Text
 
     [Header("Enemy Boss Exhausts")]
     [SerializeField] private GameObject exhaustTop;    // top exhaust of enemy boss (active when moving down)
@@ -48,6 +49,9 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
     private bool hasStartedEnemyRoutine = false; // bool variable for when enemy boss starts routine
 
     private Vector3 anchorPosition; // variable for enemy boss recorded transform position
+
+    private float incomingTextDuration = 2.8f; // duration in seconds for the incoming text to stay active
+    private bool hasTriggeredIncomingText = false; // reference variable to determine if trigger for Incoming text to be active
 
     public override void OnNetworkSpawn()
     {   
@@ -99,7 +103,18 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
         anchorPosition = transform.position;
         SetExhaustRpc(ExhaustDirection.None);
 
+        StopBackgroundClientRpc(); // stop scrolling background call to host and client
+
         bossPatternCoroutine = StartCoroutine(BossMovementLoop());
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void StopBackgroundClientRpc()
+    {
+        if (BackgroundBehaviour.Instance != null)
+        {
+            BackgroundBehaviour.Instance.StopScrolling();
+        }
     }
 
     private void MoveEnemyBoss()
@@ -220,7 +235,7 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
     // method called in player bullet script upon collision
     public void TakeDamage(int damageAmount)
     {
-        if (!IsServer || isDeadBoss) return;
+        if (!IsServer || isDeadBoss || !hasStartedEnemyRoutine) return;
 
         // ignore duplicate hits occurring in the exact same frame tick
         if (Time.frameCount == lastDamageFrame) return;
@@ -241,11 +256,40 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
             case "StartEnemyBossRoutine": // enemy boss starts its routine after hitting an invisible wall with this tag
                 StartBossRoutine(); 
                 break;
+            case "IncomingTextTrigger":
+                TriggerIncomingText();
+                break;
             case "Player":
                 // enemy boss stays active on player contact until defeated or hitting InvisibleWall2
                 break;
             default:
                 break;
+        }
+    }
+
+    private void TriggerIncomingText()
+    {
+        if (!IsServer || hasTriggeredIncomingText || isDeadBoss) return;
+        hasTriggeredIncomingText = true;
+
+        StartCoroutine(ShowIncomingTextRoutine());
+    }
+
+    private IEnumerator ShowIncomingTextRoutine()
+    {
+        SetIncomingTextActiveRpc(true);
+
+        yield return new WaitForSeconds(incomingTextDuration);
+
+        SetIncomingTextActiveRpc(false);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SetIncomingTextActiveRpc(bool isActive)
+    {
+        if (incomingTextObject != null)
+        {
+            incomingTextObject.SetActive(isActive);
         }
     }
 

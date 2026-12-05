@@ -134,9 +134,6 @@ public class GameManager : NetworkBehaviour
     // Main Menu Button OnClick() event
     public void LoadMainMenu()
     {
-        //LoadMainMenuServerRpc();   
-        // Shut down the network session cleanly for everyone
-
         Time.timeScale = 1f; // unpauses gameplay time before switching scenes
 
         NetworkMainMenuController.IsReturningFromGame = true;
@@ -146,18 +143,7 @@ public class GameManager : NetworkBehaviour
             NetworkManager.Singleton.Shutdown();
         }
 
-        // Load the Main Menu scene directly
+        // load the Main Menu scene directly
         SceneManager.LoadScene("MainMenuScene");
-    }
-
-    // Retry/Restart Button OnClick() event (To be USED, currently UNUSED)
-    public void RestartLevel()
-    {
-        Time.timeScale = 1f;
-
-        if(IsServer)
-        {
-            NetworkManager.Singleton.SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
-        }
     }
 }

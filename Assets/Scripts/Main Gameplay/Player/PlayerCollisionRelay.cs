@@ -32,7 +32,7 @@ public class PlayerCollisionRelay : NetworkBehaviour
                 playerBehaviour.TakeDamage(1);
                 break;
             case "Bomb":
-                playerBehaviour.TakeDamage(6);
+                playerBehaviour.TakeDamage(5);
                 break;
             default:
                 break;

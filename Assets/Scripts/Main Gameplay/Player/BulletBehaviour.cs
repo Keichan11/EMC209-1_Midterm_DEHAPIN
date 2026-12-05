@@ -1,5 +1,6 @@
 using UnityEngine;
 using Unity.Netcode;
+using System.Collections;
 
 public interface IEnemyDamageable
 {
@@ -13,6 +14,26 @@ public class BulletBehaviour : NetworkBehaviour
     private int damage = 1; // how much damage the bullet gives to enemies
     private bool hasHit = false;
 
+    private float lifeTime = 0.8f;
+    private Coroutine lifetimeCoroutine;
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsServer) return;
+
+        lifetimeCoroutine = StartCoroutine(BulletLifetimeRoutine());
+    }
+
+    private IEnumerator BulletLifetimeRoutine()
+    {
+        yield return new WaitForSeconds(lifeTime);
+
+        if (hasHit) yield break;
+        hasHit = true;
+
+        DespawnOrDestroyBullet();
+    }
+
     void OnTriggerEnter2D(Collider2D collision)
     {
         if (hasHit) return;
@@ -22,6 +43,12 @@ public class BulletBehaviour : NetworkBehaviour
         {
             hasHit = true;
 
+            if (lifetimeCoroutine != null)
+            {
+                StopCoroutine(lifetimeCoroutine);
+                lifetimeCoroutine = null;
+            }
+
             IEnemyDamageable damageable = collision.GetComponent<IEnemyDamageable>();
             
             if (damageable != null)
@@ -29,16 +56,26 @@ public class BulletBehaviour : NetworkBehaviour
                 damageable.TakeDamage(damage);
             }
 
-            NetworkObject netObj = GetComponent<NetworkObject>();
-            
-            if (netObj != null)
+            DespawnOrDestroyBullet();
+        }
+    }
+
+    private void DespawnOrDestroyBullet()
+    {
+        if (!IsServer) return;
+
+        NetworkObject netObj = GetComponent<NetworkObject>();
+
+        if (netObj != null)
+        {
+            if (netObj.IsSpawned)
             {
                 netObj.Despawn(true);
             }
-            else
-            {
-                Destroy(gameObject);
-            } 
+        }
+        else
+        {
+            Destroy(gameObject);
         }
     }
 }

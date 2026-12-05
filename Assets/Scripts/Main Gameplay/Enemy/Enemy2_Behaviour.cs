@@ -94,7 +94,7 @@ public class Enemy2_Behaviour : NetworkBehaviour, IEnemyDamageable
         transform.Translate(Vector2.left * (moveSpeed * Time.deltaTime));
     }
 
-    // Handles pattern: Move left > Pause > Shift UP > Move left > Pause > Shift DOWN > Repeat
+    // handles pattern: Move left > Pause > Shift UP > Move left > Pause > Shift DOWN > Repeat
     IEnumerator MovementPatternRoutine()
     {
         isShifting = true;
