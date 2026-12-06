@@ -34,7 +34,7 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
     private float pauseBetweenShifts = 0.2f; // set pause between enemy boss movement shifts
 
     [Header("Enemy Boss Combat Stats")]
-    private int bossMaxHealth = 200; // maximum health of enemy boss
+    private int bossMaxHealth = 300; // maximum health of enemy boss
     private int bossCurrentHealth; // current health holder variable
     private bool isDeadBoss = false; // bool variable for when enemy boss is dead or not
     private bool hasUnregistered = false;
@@ -50,7 +50,7 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
 
     private Vector3 anchorPosition; // variable for enemy boss recorded transform position
 
-    private float incomingTextDuration = 3.5f; // duration in seconds for the incoming text to stay active
+    private float incomingTextDuration = 4f; // duration in seconds for the incoming text to stay active
     private bool hasTriggeredIncomingText = false; // reference variable to determine if trigger for Incoming text to be active
 
     public override void OnNetworkSpawn()
