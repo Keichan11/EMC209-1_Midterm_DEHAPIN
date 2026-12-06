@@ -50,7 +50,7 @@ public class EnemyBoss_Behaviour : NetworkBehaviour, IEnemyDamageable
 
     private Vector3 anchorPosition; // variable for enemy boss recorded transform position
 
-    private float incomingTextDuration = 2.8f; // duration in seconds for the incoming text to stay active
+    private float incomingTextDuration = 3.5f; // duration in seconds for the incoming text to stay active
     private bool hasTriggeredIncomingText = false; // reference variable to determine if trigger for Incoming text to be active
 
     public override void OnNetworkSpawn()

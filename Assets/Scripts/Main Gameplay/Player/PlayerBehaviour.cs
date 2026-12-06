@@ -27,7 +27,7 @@ public class PlayerBehaviour : NetworkBehaviour, IPlayerDamageable
     private float bulletSpeed = 10f; // player bullet speed
 
     [Header("Player Combat Stats")]
-    private int playerMaxHealth = 40; // player max health
+    private int playerMaxHealth = 50; // player max health
     private int lastDamageFrame = -1;
     private bool isDeadPlayer; // reference bool variable for player death
 

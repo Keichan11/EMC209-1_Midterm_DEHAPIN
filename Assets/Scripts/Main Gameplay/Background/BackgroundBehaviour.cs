@@ -8,6 +8,8 @@ public class BackgroundBehaviour : MonoBehaviour
     private float scrollSpeed = 0.25f; // scroll speed for the background
     private bool isScrolling = true; // reference bool variable for indication if the background is still scrolling 
 
+    private float bgAnimSpeed = 0.5f;
+
     [SerializeField] private Transform[] backgroundPanels; // backgrounds
 
     void Awake()
@@ -34,6 +36,8 @@ public class BackgroundBehaviour : MonoBehaviour
                 backgroundPanels[i] = transform.GetChild(i);
             }
         }
+
+        BackgroundAnimationSpeed();
     }
 
     void Update()
@@ -44,6 +48,20 @@ public class BackgroundBehaviour : MonoBehaviour
         {
             // move left continuously
             panel.position += Vector3.left * scrollSpeed * Time.deltaTime;
+        }
+    }
+
+    private void BackgroundAnimationSpeed()
+    {
+        if (backgroundPanels == null) return;
+
+        foreach (Transform panel in backgroundPanels)
+        {
+            if (panel == null) continue;
+
+            Animator anim = panel.GetComponent<Animator>();
+            
+            anim.speed = bgAnimSpeed;
         }
     }
 
